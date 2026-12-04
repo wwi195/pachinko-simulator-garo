@@ -545,6 +545,6 @@ function showSettle(){
 ============================================================ */
 document.addEventListener('DOMContentLoaded', ()=>{
   newState();
-  Complete.setup({ getDiff: () => S.balls - S.investB, onRestart: () => location.reload() }); // コンプリート機能
+  Complete.setup({ getDiff: () => S.balls - S.investB, onResult: () => showSettle(), adjust: n => { S.balls -= n; S.recovB -= n; updS(); }, onRestart: () => location.reload() }); // コンプリート機能
   updS();
 });
