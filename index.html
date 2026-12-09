@@ -33,7 +33,7 @@
         </div>
         <div class="rate-block">
           <span class="rate-label">1000円あたり</span>
-          <span class="rate-value">17回転</span>
+          <span class="rate-value" id="spin-rate-value">17回転</span>
         </div>
         <div class="total-hit-mini">
           <span class="total-hit-mini-label">大当たり総回数</span>
@@ -82,10 +82,15 @@
         <p class="spin-cost-hint" id="autoHint">約170回転分</p>
       </div>
       <div style="display:flex;gap:10px;">
-        <button class="btn-taiten" id="btnsettings" onclick="openSettings()">⚙ 演出設定</button>
+        <button class="btn-taiten" id="btnsettings" onclick="openSettings()">⚙ 遊技設定</button>
         <button class="btn-taiten" id="btnr" onclick="doRetire()">退店する</button>
       </div>
     </div>
+
+    <section aria-label="差玉グラフ" style="padding:0 20px 14px;">
+      <div>差玉 <output id="diff-value">0</output> 発</div>
+      <canvas id="diff-graph" width="600" height="120" style="display:block;width:100%;height:80px;" role="img" aria-label="横軸が累計回転数、縦軸が差玉のグラフ"></canvas>
+    </section>
 
     <div id="log-area">
       <div id="log-title">遊技履歴</div>
@@ -98,8 +103,8 @@
   <div id="ov" class="h"><div id="mb"></div></div>
 
   <script src="complete.js?v=7"></script>
-  <script src="calc.js"></script>
-  <script src="script.js"></script>
+  <script src="calc.js?v=1"></script>
+  <script src="script.js?v=1"></script>
   <script src="https://wwi195.github.io/site-analytics/tracker.js?v=1" data-site-id="pachinko-simulator-garo"></script>
 </body>
 </html>

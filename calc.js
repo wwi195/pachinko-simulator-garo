@@ -1,5 +1,9 @@
 'use strict';
 
+function calcSpinCost(spinRate, ballsPer1000 = 250) {
+  return ballsPer1000 / spinRate;
+}
+
 function floor500(y) {
   return Math.floor(y / 500) * 500;
 }
@@ -20,5 +24,5 @@ function computeMergedRange(winRate, confidence) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { floor500, computeShuushi, computeMergedRange };
+  module.exports = { calcSpinCost, floor500, computeShuushi, computeMergedRange };
 }

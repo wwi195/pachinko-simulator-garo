@@ -10,13 +10,13 @@ const C={
   P_CH:1/1749.9,
   CHB:280, B15:1400, B75:7000, BPK:250,
   PEX:0.50, PEW:0.50, PLG:0.25, PLV:0.76,
-  SPK:17,      // 固定レート：17回転/千円（等価）
+  SPK:17,      // 初期設定：17回転/千円（等価）
   EXRATE:4.0,  // 固定：等価交換（4円/4円）
   DISP_B15:1500, // 表示専用（実際の払い出しはB15=1400のまま変更しない）
   DISP_B75:7500, // 表示専用（実際の払い出しはB75=7000のまま変更しない）
 };
 const T1=C.P_HW, T2=T1+C.P_HL, T3=T2+C.P_SW, T4=T3+C.P_SL, T5=T4+C.P_CH;
-const AUTO_SPIN_COUNT = C.SPK*10; // 「1万円分回す」＝170回転
+const SPIN_RATE_OPTIONS = [10, 12, 14, 16, C.SPK, 18, 20];
 const WIN_RATE = C.P_HW + C.P_SW; // 図柄揃い当選確率（牙狼剣+牙狼保留 合算・固定、約1/440）
 
 /* ============================================================
@@ -43,7 +43,8 @@ function newState(){
       lte:0,     // LT中 1500終了
     },
     cur:0, ttl:0,
-    bps:C.BPK/C.SPK,
+    spinRate:C.SPK,
+    diffHistory:[{ spins:0, diff:0 }],
     exRate:C.EXRATE,
     hist:[],
     pendingInvest:0,
@@ -55,13 +56,13 @@ function newState(){
    所持金上限なし（グールデカと同じく無制限に投資できる）
 ============================================================ */
 function ensureBalls(){
-  while(S.balls<S.bps){
+  while(S.balls + 1e-9 < calcSpinCost(S.spinRate,C.BPK)){
     S.balls+=C.BPK;
     S.cashUsed+=1000; S.investB+=C.BPK;
     S.pendingInvest+=1000;
   }
 }
-function consume(){S.balls-=S.bps; S.cur++; S.ttl++; Complete.update();}
+function consume(){S.balls=Math.max(0,S.balls-calcSpinCost(S.spinRate,C.BPK)); S.cur++; S.ttl++; Complete.update();}
 function award(n){S.balls+=n; S.recovB+=n;}
 
 /* ============================================================
@@ -82,7 +83,49 @@ function flushInvest(){
 /* ============================================================
    DISPLAY
 ============================================================ */
+function getDiff(){return S.balls-S.investB;}
+
+let diffFramePending=false;
+function updateDiff(){
+  const diff=getDiff();
+  document.getElementById('diff-value').textContent=Math.floor(diff).toLocaleString();
+  const last=S.diffHistory.at(-1);
+  if(last.spins===S.ttl && last.diff===diff) return;
+  S.diffHistory.push({spins:S.ttl,diff});
+  if(diffFramePending) return;
+  diffFramePending=true;
+  requestAnimationFrame(drawDiffGraph);
+}
+
+function drawDiffGraph(){
+  diffFramePending=false;
+  const canvas=document.getElementById('diff-graph');
+  const ctx=canvas.getContext('2d');
+  const padding=6;
+  let low=0, high=0;
+  for(const {diff} of S.diffHistory){
+    low=Math.min(low,diff);
+    high=Math.max(high,diff);
+  }
+  const x=spins=>padding+spins/Math.max(1,S.ttl)*(canvas.width-padding*2);
+  const y=diff=>canvas.height-padding-(diff-low)/Math.max(1,high-low)*(canvas.height-padding*2);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(0));
+  ctx.lineTo(canvas.width-padding,y(0));
+  ctx.strokeStyle='#777';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(0));
+  for(const {spins,diff} of S.diffHistory) ctx.lineTo(x(spins),y(diff));
+  ctx.strokeStyle='#ffd700';
+  ctx.stroke();
+}
+
 function updS(){
+  updateDiff();
+  document.getElementById('spin-rate-value').textContent=S.spinRate+'回転';
+  document.getElementById('autoHint').textContent='約'+S.spinRate*10+'回転分';
   document.getElementById('current-spins').textContent=S.cur.toLocaleString();
   document.getElementById('total-spins-disp').textContent=S.ttl.toLocaleString();
 
@@ -217,12 +260,13 @@ function tmExJudge(){return `
   <div class="mt" style="color:#ef4444">⚖️ JUDGEMENT</div>
   <button class="bok" onclick="closeM()">JUDGEMENT</button>`;}
 
-function tmExWin(){return `
+function tmExWin(totalGain){return `
   ${imgDiv('images/extreme_win.jpg','極限7500ボーナス\n画像プレースホルダー')}
   <div class="mt" style="color:#ffd700">🏆 極限7500ボーナス！</div>
   <div class="bm">7500ボーナス！</div>
   <div class="bs">（獲得 ${C.DISP_B75}発）</div>
   <div style="color:#22c55e;font-weight:bold;margin:10px 0">🌟 魔戒CHANCE LT 突入！！</div>
+  ${ltGainHtml(totalGain)}
   <button class="bok" onclick="closeM()">魔戒CHANCE LTへ →</button>`;}
 
 function tmExLose(){return `
@@ -232,15 +276,20 @@ function tmExLose(){return `
   <div style="font-size:11px;color:#555;margin-bottom:14px">通常時へ戻る</div>
   <button class="bok" onclick="closeM()">続ける</button>`;}
 
-function tmLTIn(n){return `
+function ltGainHtml(totalGain){
+  return `<div class="ltend-total">累計獲得出玉　${totalGain.toLocaleString()}発</div>`;
+}
+
+function tmLTIn(n,totalGain){return `
   ${imgDiv('images/lt_in.png','魔戒CHANCE\n画像プレースホルダー')}
   <div class="mt" style="color:#a855f7">✨ 魔戒CHANCE！</div>
   <div class="ltl">連チャン数</div>
   <div class="ltc">${n}</div>
   <div style="color:#aaa;font-size:12px;margin:10px 0">GOD OF GARO 25% / 1500継続 51% / 終了 24%</div>
+  ${ltGainHtml(totalGain)}
   <button class="bok" onclick="closeM()">🎰 回す！</button>`;}
 
-function tmLTGaro(n){return `
+function tmLTGaro(n,totalGain){return `
   ${imgDiv('images/god.jpg','GOD OF GARO 7500\n画像プレースホルダー')}
   <div class="mt" style="color:#ffd700">👑 GOD OF GARO！7500！</div>
   <div class="ltl">連チャン数</div>
@@ -248,15 +297,17 @@ function tmLTGaro(n){return `
   <div class="bm">7500ボーナス！</div>
   <div class="bs">（獲得 ${C.DISP_B75}発）</div>
   <div style="color:#ffd700;font-weight:bold;margin-bottom:12px">LT継続！！</div>
+  ${ltGainHtml(totalGain)}
   <button class="bok" onclick="closeM()">続ける！</button>`;}
 
-function tmLTVic(n){return `
+function tmLTVic(n,totalGain){return `
   <div class="mt" style="color:#22c55e">🎉 1500継続ボーナス！</div>
   <div class="ltl">連チャン数</div>
   <div class="ltc" style="color:#22c55e">${n}</div>
   <div class="bm">1500ボーナス！</div>
   <div class="bs">（獲得 ${C.DISP_B15}発）</div>
   <div style="color:#22c55e;font-weight:bold;margin-bottom:12px">LT継続！</div>
+  ${ltGainHtml(totalGain)}
   <button class="bok" onclick="closeM()">続ける！</button>`;}
 
 function tmLTEnd(n,b7500,b1500,totalGain){return `
@@ -274,7 +325,12 @@ function tmYomiAnnounce(){return `
   <button class="bok" onclick="closeM()">確認</button>`;}
 
 function tmSettings(){return `
-  <div class="mt" style="color:#ffd700">演出設定</div>
+  <div class="mt" style="color:#ffd700">遊技設定</div>
+  <label for="spin-rate-select">1000円あたりの回転数</label>
+  <select id="spin-rate-select" onchange="setSpinRate(this.value)">
+    ${SPIN_RATE_OPTIONS.map(rate=>`<option value="${rate}" ${rate===S.spinRate?'selected':''}>${rate}回転</option>`).join('')}
+  </select>
+  <p class="ms2">理論出玉率 ―（ボーダー未確認）</p>
   <div style="font-size:12px;color:#888;margin:10px 0 18px;line-height:1.6;">
     牙狼剣・牙狼保留のON/OFFを切り替えられます。<br>
     両方OFFにすると、当たりの時だけ告知が出る「先祝モード」になります。
@@ -282,6 +338,13 @@ function tmSettings(){return `
   <button class="bok" style="display:block;width:100%;margin-bottom:10px;" onclick="toggleSword()">牙狼剣演出：${_swordOn?'ON':'OFF'}</button>
   <button class="bok" style="display:block;width:100%;margin-bottom:18px;" onclick="toggleHolder()">牙狼保留演出：${_holderOn?'ON':'OFF'}</button>
   <button class="bok" style="background:#2a2a2a;color:#ccc;" onclick="closeM()">閉じる</button>`;}
+
+function setSpinRate(value){
+  const rate=Number(value);
+  if(_busy || !SPIN_RATE_OPTIONS.includes(rate)) return;
+  S.spinRate=rate;
+  updS();
+}
 
 function toggleSword(){
   _swordOn=!_swordOn;
@@ -323,12 +386,12 @@ async function doHit(type){
       nominalGain+=C.DISP_B75; parts.push('7500初回');
       let b7500This=1, b1500This=0;
       updS();
-      await showM(tmExWin(),'m7');
+      await showM(tmExWin(nominalGain),'m7');
 
       let ltN=0;
       while(true){
         ltN++;
-        await showM(tmLTIn(ltN),'mlt');
+        await showM(tmLTIn(ltN,nominalGain),'mlt');
         const r=Math.random();
         if(r<C.PLG){
           award(C.B75);
@@ -336,13 +399,13 @@ async function doHit(type){
           nominalGain+=C.DISP_B75; parts.push('7500継続');
           updS();
           await blackout();
-          await showM(tmLTGaro(ltN),'m7');
+          await showM(tmLTGaro(ltN,nominalGain),'m7');
         } else if(r<C.PLV){
           award(C.B15);
           S.hits.total++; S.hits.ltv++; b1500This++;
           nominalGain+=C.DISP_B15; parts.push('継続');
           updS();
-          await showM(tmLTVic(ltN),'mvi');
+          await showM(tmLTVic(ltN,nominalGain),'mvi');
         } else {
           award(C.B15);
           S.hits.total++; S.hits.lte++;
@@ -477,7 +540,8 @@ async function doSpin1(){
 async function doSpinAuto(){
   if(_busy) return;
   _busy=true; lockAll(true);
-  for(let i=0;i<AUTO_SPIN_COUNT;i++){
+  const spinCount=S.spinRate*10;
+  for(let i=0;i<spinCount;i++){
     const r=await oneSpin();
     if(r.stopped) break;
   }
@@ -545,6 +609,6 @@ function showSettle(){
 ============================================================ */
 document.addEventListener('DOMContentLoaded', ()=>{
   newState();
-  Complete.setup({ getDiff: () => S.balls - S.investB, onResult: () => showSettle(), adjust: n => { S.balls -= n; S.recovB -= n; updS(); }, onRestart: () => location.reload() }); // コンプリート機能
+  Complete.setup({ getDiff, onResult: () => showSettle(), adjust: n => { S.balls -= n; S.recovB -= n; updS(); }, onRestart: () => location.reload() }); // コンプリート機能
   updS();
 });
