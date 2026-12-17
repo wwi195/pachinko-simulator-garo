@@ -199,7 +199,7 @@ function blackout(){
 ============================================================ */
 // 背景画像（オリジナル）の上に、演出の文字をCSSで重ねる。画像が無い時はCSSのグラデーション背景のまま
 function fxPanel(bg,cls,inner){
-  return `<div class="gx ${cls}" style="background-image:url('images/${bg}')" role="img" aria-label="演出">${inner}</div>`;
+  return `<div class="gx ${cls}" style="background-image:url('images/${bg}'),var(--gx-bg)" role="img" aria-label="演出">${inner}</div>`;
 }
 const R7500='<span class="gx-rb">7500</span>';
 
@@ -209,27 +209,27 @@ function imgDiv(src,fallback){
 }
 
 function tmHolderPre(spin){return `
-  ${imgDiv('images/holder_pre.jpg','保留（画像を読み込めませんでした）')}
+  ${fxPanel('holder-emblem.webp','gx-emblem','<div class="gx-ring"></div>')}
   <div class="mt" style="color:#818cf8">🌟 牙狼保留 出現！</div>
   <div class="ms2">信頼度 <strong style="color:#ffd700;font-size:17px">80%</strong></div>
   <div style="font-size:11px;color:#555;margin-bottom:18px">${spin}回転目</div>
   <button class="bok" onclick="closeM()">大当たり判定へ →</button>`;}
 
 function tmHolderResult(win){return `
-  ${win?imgDiv('images/holder_win.png','当たり（画像を読み込めませんでした）'):''}
+  ${win?fxPanel('knights-win.webp','gx-god',''):''}
   <div class="mt" style="color:#818cf8">🌟 牙狼保留</div>
   <div class="mr ${win?'rw':'rl'}">${win?'✨ 図柄揃い！当たり！！':'💔 ハズレ…'}</div>
   <button class="bok" onclick="closeM()">確認</button>`;}
 
 function tmSwordPre(spin){return `
-  ${imgDiv('images/sword_pre.jpg','剣（画像を読み込めませんでした）')}
+  ${fxPanel('sword-gimmick.webp','gx-sword','<div class="gx-blade"></div>')}
   <div class="mt" style="color:#22c55e">⚔️ 牙狼剣 出現！</div>
   <div class="ms2">信頼度 <strong style="color:#ffd700;font-size:17px">40%</strong></div>
   <div style="font-size:11px;color:#555;margin-bottom:18px">${spin}回転目</div>
   <button class="bok" onclick="closeM()">大当たり判定へ →</button>`;}
 
 function tmSwordResult(win){return `
-  ${win?imgDiv('images/sword_win.png','当たり（画像を読み込めませんでした）'):''}
+  ${win?fxPanel('knights-win.webp','gx-god',''):''}
   <div class="mt" style="color:#22c55e">⚔️ 牙狼剣</div>
   <div class="mr ${win?'rw':'rl'}">${win?'✨ 図柄揃い！当たり！！':'💔 ハズレ…'}</div>
   <button class="bok" onclick="closeM()">確認</button>`;}

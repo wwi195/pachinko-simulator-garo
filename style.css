@@ -341,10 +341,10 @@ body {
 
 /* 演出パネル：オリジナル背景画像＋CSSの文字（作品名・ロゴは入れない） */
 .gx{position:relative;width:100%;max-width:300px;height:130px;margin:0 auto 14px;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background-size:cover;background-position:center;animation:gxIn .45s cubic-bezier(.2,1.5,.4,1)}
-.gx-red{background-color:#3a0606;background-image:radial-gradient(ellipse at 50% 55%,#ffb347 0%,#e0301e 40%,#3a0606 100%)}
-.gx-blue{background-color:#06123a;background-image:radial-gradient(ellipse at 50% 50%,#bfe3ff 0%,#2f6dff 30%,#06123a 100%)}
-.gx-green{background-color:#062a14;background-image:radial-gradient(circle at 50% 50%,#d9ffb0 0%,#2fbf5a 35%,#062a14 100%)}
-.gx-god{background-color:#3a2a00;background-image:conic-gradient(from 0deg,#ff5e5e,#ffd23f,#5eff8a,#4fd8ff,#a46bff,#ff5e5e)}
+.gx-red{background-color:#3a0606;--gx-bg:radial-gradient(ellipse at 50% 55%,#ffb347 0%,#e0301e 40%,#3a0606 100%)}
+.gx-blue{background-color:#06123a;--gx-bg:radial-gradient(ellipse at 50% 50%,#bfe3ff 0%,#2f6dff 30%,#06123a 100%)}
+.gx-green{background-color:#062a14;--gx-bg:radial-gradient(circle at 50% 50%,#d9ffb0 0%,#2fbf5a 35%,#062a14 100%)}
+.gx-god{background-color:#3a2a00;--gx-bg:conic-gradient(from 0deg,#ff5e5e,#ffd23f,#5eff8a,#4fd8ff,#a46bff,#ff5e5e)}
 .gx::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.45) 100%);pointer-events:none}
 .gx-t{position:relative;z-index:1;font-family:'Arial Black',Impact,sans-serif;font-weight:900;font-size:36px;line-height:1.05;text-align:center;letter-spacing:1px}
 .gx-gold{background:linear-gradient(180deg,#fffbe0 0%,#ffe066 30%,#c88a00 55%,#ffe98a 75%,#a86a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #3a1a00;filter:drop-shadow(0 0 6px rgba(255,200,60,.9)) drop-shadow(0 2px 0 #2a1200)}
@@ -353,3 +353,9 @@ body {
 .gx-shake{animation:gxShake .5s ease-in-out infinite}
 @keyframes gxIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes gxShake{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.04)}}
+.gx-emblem{background-color:#0a1a08;--gx-bg:radial-gradient(circle at 50% 60%,#5a8a2a 0%,#1d3a12 55%,#0a1a08 100%)}
+.gx-sword{background-color:#0a1a08;--gx-bg:radial-gradient(ellipse at 50% 80%,#4f8a2a 0%,#1d3a12 60%,#0a1a08 100%)}
+.gx-ring{position:relative;z-index:1;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#fff3b0 0 18%,#ffcc33 19% 38%,#b07800 39% 46%,transparent 47%);box-shadow:0 0 0 6px rgba(255,40,40,.55),0 0 28px 10px rgba(255,60,60,.6);animation:gxPulse .8s ease-in-out infinite alternate}
+.gx-blade{position:relative;z-index:1;width:16px;height:104px;background:linear-gradient(90deg,#a86a00,#fff3b0 50%,#a86a00);clip-path:polygon(50% 0,100% 12%,100% 78%,70% 78%,70% 100%,30% 100%,30% 78%,0 78%,0 12%);filter:drop-shadow(0 0 8px #ffd700);animation:gxSwing 1.2s ease-in-out infinite alternate}
+@keyframes gxPulse{from{transform:scale(.92)}to{transform:scale(1.06)}}
+@keyframes gxSwing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
