@@ -197,33 +197,39 @@ function blackout(){
 /* ============================================================
    MODAL TEMPLATES
 ============================================================ */
+// 背景画像（オリジナル）の上に、演出の文字をCSSで重ねる。画像が無い時はCSSのグラデーション背景のまま
+function fxPanel(bg,cls,inner){
+  return `<div class="gx ${cls}" style="background-image:url('images/${bg}')" role="img" aria-label="演出">${inner}</div>`;
+}
+const R7500='<span class="gx-rb">7500</span>';
+
 // 画像が存在しない場合はテキストプレースホルダーに自動フォールバック
 function imgDiv(src,fallback){
   return `<div class="pi"><img src="${src}" alt="" style="max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px" onload="this.parentElement.style.border='none';this.parentElement.style.background='transparent'" onerror="this.style.display='none';this.parentElement.textContent='${fallback}'"></div>`;
 }
 
 function tmHolderPre(spin){return `
-  ${imgDiv('images/holder_pre.jpg','牙狼保留\n画像プレースホルダー')}
+  ${imgDiv('images/holder_pre.jpg','保留（画像を読み込めませんでした）')}
   <div class="mt" style="color:#818cf8">🌟 牙狼保留 出現！</div>
   <div class="ms2">信頼度 <strong style="color:#ffd700;font-size:17px">80%</strong></div>
   <div style="font-size:11px;color:#555;margin-bottom:18px">${spin}回転目</div>
   <button class="bok" onclick="closeM()">大当たり判定へ →</button>`;}
 
 function tmHolderResult(win){return `
-  ${win?imgDiv('images/holder_win.png','牙狼保留\n当たり画像プレースホルダー'):''}
+  ${win?imgDiv('images/holder_win.png','当たり（画像を読み込めませんでした）'):''}
   <div class="mt" style="color:#818cf8">🌟 牙狼保留</div>
   <div class="mr ${win?'rw':'rl'}">${win?'✨ 図柄揃い！当たり！！':'💔 ハズレ…'}</div>
   <button class="bok" onclick="closeM()">確認</button>`;}
 
 function tmSwordPre(spin){return `
-  ${imgDiv('images/sword_pre.jpg','牙狼剣\n画像プレースホルダー')}
+  ${imgDiv('images/sword_pre.jpg','剣（画像を読み込めませんでした）')}
   <div class="mt" style="color:#22c55e">⚔️ 牙狼剣 出現！</div>
   <div class="ms2">信頼度 <strong style="color:#ffd700;font-size:17px">40%</strong></div>
   <div style="font-size:11px;color:#555;margin-bottom:18px">${spin}回転目</div>
   <button class="bok" onclick="closeM()">大当たり判定へ →</button>`;}
 
 function tmSwordResult(win){return `
-  ${win?imgDiv('images/sword_win.png','牙狼剣\n当たり画像プレースホルダー'):''}
+  ${win?imgDiv('images/sword_win.png','当たり（画像を読み込めませんでした）'):''}
   <div class="mt" style="color:#22c55e">⚔️ 牙狼剣</div>
   <div class="mr ${win?'rw':'rl'}">${win?'✨ 図柄揃い！当たり！！':'💔 ハズレ…'}</div>
   <button class="bok" onclick="closeM()">確認</button>`;}
@@ -236,7 +242,7 @@ function tmCharge(spin){return `
   <button class="bok" onclick="closeM()">OK</button>`;}
 
 function tmFig(){return `
-  ${imgDiv('images/battle_bonus.png','BATTLE BONUS\n画像プレースホルダー')}
+  ${fxPanel('battle-bg.webp','gx-red','<div class="gx-t gx-gold">BATTLE<br>BONUS</div>')}
   <div class="mt" style="color:#ef4444">BATTLE BONUS</div>
   <div style="font-size:12px;color:#777;margin-bottom:2px;">図柄揃い！ 1500ボーナス確定！</div>
   <div style="font-size:12px;margin-bottom:16px;">
@@ -251,17 +257,17 @@ function tmFigMiss(){return `
   <button class="bok" onclick="closeM()">続ける</button>`;}
 
 function tmExIn(){return `
-  ${imgDiv('images/extreme_in.png','極限7500バトル\n突入画像プレースホルダー')}
+  ${fxPanel('extreme-bg.webp','gx-red','<div class="gx-t gx-gold">極限'+R7500+'<br>バトル</div>')}
   <div class="mt" style="color:#ef4444">🔥 極限7500バトル！</div>
   <button class="bok" onclick="closeM()">⚔️ バトル開始！</button>`;}
 
 function tmExJudge(){return `
-  ${imgDiv('images/extreme_judge.png','JUDGEMENT\n画像プレースホルダー')}
+  ${fxPanel('judge-bg.webp','gx-blue','<div class="gx-t gx-gold gx-shake">押し込め</div>')}
   <div class="mt" style="color:#ef4444">⚖️ JUDGEMENT</div>
   <button class="bok" onclick="closeM()">JUDGEMENT</button>`;}
 
 function tmExWin(totalGain){return `
-  ${imgDiv('images/extreme_win.jpg','極限7500ボーナス\n画像プレースホルダー')}
+  ${fxPanel('god-bg.webp','gx-god','<div class="gx-t gx-gold">極限'+R7500+'<br>BONUS</div>')}
   <div class="mt" style="color:#ffd700">🏆 極限7500ボーナス！</div>
   <div class="bm">7500ボーナス！</div>
   <div class="bs">（獲得 ${C.DISP_B75}発）</div>
@@ -281,7 +287,7 @@ function ltGainHtml(totalGain){
 }
 
 function tmLTIn(n,totalGain){return `
-  ${imgDiv('images/lt_in.png','魔戒CHANCE\n画像プレースホルダー')}
+  ${fxPanel('lt-bg.webp','gx-green','<div class="gx-t gx-gold">CHANCE LT</div><div class="gx-sub">右打ち</div>')}
   <div class="mt" style="color:#a855f7">✨ 魔戒CHANCE！</div>
   <div class="ltl">連チャン数</div>
   <div class="ltc">${n}</div>
@@ -290,7 +296,7 @@ function tmLTIn(n,totalGain){return `
   <button class="bok" onclick="closeM()">🎰 回す！</button>`;}
 
 function tmLTGaro(n,totalGain){return `
-  ${imgDiv('images/god.jpg','GOD OF GARO 7500\n画像プレースホルダー')}
+  ${fxPanel('god-bg.webp','gx-god','<div class="gx-t gx-gold">GOD '+R7500+'</div>')}
   <div class="mt" style="color:#ffd700">👑 GOD OF GARO！7500！</div>
   <div class="ltl">連チャン数</div>
   <div class="ltc" style="color:#ffd700">${n}</div>
